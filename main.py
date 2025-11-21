@@ -10,6 +10,8 @@ import numpy as np
 import skfuzzy as fuzz
 from skfuzzy import control as ctrl
 import matplotlib.pyplot as plt
+import sys
+import os
 
 # Fuzzy Variables
 imc = ctrl.Antecedent(np.arange(0, 51, 1), "IMC")
@@ -54,10 +56,11 @@ rule9 = ctrl.Rule(imc["obesidade"] & glicemia["alta"] & colesterol["alto"], risk
 rule10 = ctrl.Rule(glicemia["alta"] | colesterol["alto"], risk["alto"])
 rule11 = ctrl.Rule(imc["obesidade"] & glicemia["alterada"], risk["alto"])
 rule12 = ctrl.Rule(imc["sobrepeso"] & glicemia["alta"], risk["alto"])
+rule13 = ctrl.Rule(imc["normal"] & glicemia["alterada"] & colesterol["limitrofe"], risk["medio"])
 
 # Control System
 control_system = ctrl.ControlSystem([
-    rule1, rule2, rule3, rule4, rule5, rule6, rule7, rule8, rule9, rule10, rule11, rule12
+    rule1, rule2, rule3, rule4, rule5, rule6, rule7, rule8, rule9, rule10, rule11, rule12, rule13
 ])
 
 simulation = ctrl.ControlSystemSimulation(control_system)
@@ -77,21 +80,43 @@ def calculate_imc(weight: float, height: float) -> float:
     return weight / (height ** 2)
 
 def main():
-    print("=== Heart Disease Risk Evaluation ===")
-    weight_input = float(input("Enter weight (kg): "))
-    height_input = float(input("Enter height (m): "))
-    glucose_input = float(input("Enter blood glucose level (mg/dL): "))
-    cholesterol_input = float(input("Enter total cholesterol level (mg/dL): "))
-    risk_value = evaluate(weight_input, height_input, glucose_input, cholesterol_input)
+    try:
+        print("=== Heart Disease Risk Evaluation ===")
+        weight_input = float(input("Enter weight (kg): "))
+        height_input = float(input("Enter height (m): "))
+        glucose_input = float(input("Enter blood glucose level (mg/dL): "))
+        cholesterol_input = float(input("Enter total cholesterol level (mg/dL): "))
+        risk_value = evaluate(weight_input, height_input, glucose_input, cholesterol_input)
 
-    print(f"Calculated Heart Disease Risk: {risk_value:.2f}%")
+        print(f"Calculated Heart Disease Risk: {risk_value:.2f}%")
 
-    # Visualization
-    imc.view()
-    glicemia.view()
-    colesterol.view()
-    risk.view(sim=simulation)
-    plt.show()
+        images_path = "images"
+        if not os.path.exists(images_path):
+            os.makedirs(images_path)
+
+        # Visualization
+        imc.view(sim=simulation)
+        plt.savefig(os.path.join(images_path, "imc.png"))
+        plt.close()
+        
+        glicemia.view(sim=simulation)
+        plt.savefig(os.path.join(images_path, "glicemia.png"))
+        plt.close()
+        
+        colesterol.view(sim=simulation)
+        plt.savefig(os.path.join(images_path, "colesterol.png"))
+        plt.close()
+        
+        risk.view(sim=simulation)
+        plt.savefig(os.path.join(images_path, "risk.png"))
+        plt.close()
+    
+    except KeyboardInterrupt:
+        print("\nProcess interrupted by user. Exiting...")
+        sys.exit(0)
+
+    # Exit
+    sys.exit(0)
 
 if __name__ == "__main__":
     main()
