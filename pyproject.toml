@@ -1,0 +1,16 @@
+[project]
+name = "fuzzy-logic"
+version = "0.1.0"
+requires-python = "==3.11.11"
+dependencies = [
+    "matplotlib>=3.10.7",
+    "networkx>=3.5",
+    "numpy>=2.3.5",
+    "scikit-fuzzy>=0.5.0",
+    "scipy>=1.16.3",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.1.0",
+]
